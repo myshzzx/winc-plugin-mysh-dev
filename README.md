@@ -1,6 +1,6 @@
 # mysh Dev Tools
 
-A Rust code plugin for [Winc](https://winc.si) that converts selected text (or the whole document when nothing is selected) with Base64, URL and XML encoding/decoding as well as Unicode escape encoding/decoding. The commands live in the editor/selection context menu, next to Winc's own text commands.
+A Rust code plugin for [Winc](https://winc.si) that converts selected text (or the whole document when nothing is selected) with Base64, URL and XML encoding/decoding as well as Unicode escape encoding/decoding. The commands live in the editor/selection context menu.
 
 ## Requirements
 
