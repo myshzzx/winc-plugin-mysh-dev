@@ -29,7 +29,19 @@
     "command": "${plugin:dir}/.winc-bin/mysh-encoding.exe",
     "platforms": [
       "windows"
-    ]
+    ],
+    "binaries": {
+      "windows-arm64": {
+        "url": "https://github.com/myshzzx/winc-plugin-mysh-dev/releases/download/v0.2.0/mysh-encoding-windows-arm64.zip",
+        "sha256": "ea0d096275a537582a748e0de6e3498cc7a39ca0838702db99da1b83c346ebc1",
+        "size": 335990
+      },
+      "windows-x64": {
+        "url": "https://github.com/myshzzx/winc-plugin-mysh-dev/releases/download/v0.2.0/mysh-encoding-windows-x64.zip",
+        "sha256": "4b47efd2222b28911279b378017c9096cedb78b4459ffdbe5fc8438f821f2715",
+        "size": 346630
+      }
+    }
   },
   "contributes": {
     "settings": [
