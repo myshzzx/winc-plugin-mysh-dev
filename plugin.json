@@ -1,0 +1,174 @@
+{
+  "$schema": "https://winc.si/schema/plugin.schema.json",
+  "manifestVersion": 1,
+  "type": "code",
+  "id": "mysh-dev",
+  "name": "%plugin.name%",
+  "description": "%plugin.description%",
+  "version": "0.2.0",
+  "winc": ">=0.4.0",
+  "license": "MIT",
+  "categories": [
+    "tools"
+  ],
+  "platforms": [
+    "windows"
+  ],
+  "permissions": [
+    {
+      "kind": "process",
+      "command": "${plugin:dir}/bin/mysh-encoding.exe"
+    },
+    {
+      "kind": "file",
+      "scope": "all"
+    },
+    "commands"
+  ],
+  "main": {
+    "command": {
+      "windows": "${plugin:dir}/bin/mysh-encoding.exe"
+    },
+    "files": [
+      "bin/mysh-encoding.exe"
+    ],
+    "platforms": [
+      "windows"
+    ]
+  },
+  "contributes": {
+    "settings": [
+      {
+        "key": "base64Encoding",
+        "title": "%setting.base64Encoding.title%",
+        "description": "%setting.base64Encoding.description%",
+        "type": "choice",
+        "options": [
+          "auto",
+          "UTF-8",
+          "GBK",
+          "GB18030",
+          "Big5",
+          "Shift_JIS",
+          "EUC-JP",
+          "EUC-KR",
+          "UTF-16LE",
+          "UTF-16BE",
+          "Windows-1252",
+          "Windows-1250",
+          "Windows-1251",
+          "KOI8-R"
+        ],
+        "optionLabels": [
+          "%setting.base64Encoding.auto%",
+          "UTF-8",
+          "GBK",
+          "GB18030",
+          "Big5",
+          "Shift_JIS",
+          "EUC-JP",
+          "EUC-KR",
+          "UTF-16LE",
+          "UTF-16BE",
+          "Windows-1252",
+          "Windows-1250",
+          "Windows-1251",
+          "KOI8-R"
+        ],
+        "default": "auto"
+      }
+    ],
+    "menus": [
+      {
+        "command": "main:mysh-dev.base64encode",
+        "where": [
+          "editor",
+          "selection"
+        ],
+        "title": "%menu.base64Encode%",
+        "position": "end"
+      },
+      {
+        "command": "main:mysh-dev.base64decode",
+        "where": [
+          "editor",
+          "selection"
+        ],
+        "title": "%menu.base64Decode%",
+        "position": "end"
+      },
+      {
+        "command": "main:mysh-dev.base64urlencode",
+        "where": [
+          "editor",
+          "selection"
+        ],
+        "title": "%menu.base64UrlEncode%",
+        "position": "end"
+      },
+      {
+        "command": "main:mysh-dev.base64urldecode",
+        "where": [
+          "editor",
+          "selection"
+        ],
+        "title": "%menu.base64UrlDecode%",
+        "position": "end"
+      },
+      {
+        "command": "main:mysh-dev.xmlencode",
+        "where": [
+          "editor",
+          "selection"
+        ],
+        "title": "%menu.xmlEncode%",
+        "position": "end"
+      },
+      {
+        "command": "main:mysh-dev.xmldecode",
+        "where": [
+          "editor",
+          "selection"
+        ],
+        "title": "%menu.xmlDecode%",
+        "position": "end"
+      },
+      {
+        "command": "main:mysh-dev.urlencode",
+        "where": [
+          "editor",
+          "selection"
+        ],
+        "title": "%menu.urlEncode%",
+        "position": "end"
+      },
+      {
+        "command": "main:mysh-dev.urldecode",
+        "where": [
+          "editor",
+          "selection"
+        ],
+        "title": "%menu.urlDecode%",
+        "position": "end"
+      },
+      {
+        "command": "main:mysh-dev.unicodeencode",
+        "where": [
+          "editor",
+          "selection"
+        ],
+        "title": "%menu.unicodeEncode%",
+        "position": "end"
+      },
+      {
+        "command": "main:mysh-dev.unicodedecode",
+        "where": [
+          "editor",
+          "selection"
+        ],
+        "title": "%menu.unicodeDecode%",
+        "position": "end"
+      }
+    ]
+  }
+}
