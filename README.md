@@ -45,7 +45,7 @@ The plugin folder pins the GNU Rust toolchain for Windows so local builds work w
 
 ## Registry
 
-The plugin is registered in the community [Winc Registry](https://github.com/DEEIX-AI/winc-registry) as `myshzzx.mysh-dev`. Registrations pin a commit of this repository; updates use a higher version and a new commit.
+Registration for `myshzzx.mysh-dev` 0.2.0 is submitted to the community [Winc Registry](https://github.com/DEEIX-AI/winc-registry): [pull request #186](https://github.com/DEEIX-AI/winc-registry/pull/186). Once it is merged, the plugin can be installed from **Settings → Plugins → Browse** in Winc. Registrations pin a commit of this repository; updates use a higher version and a new commit.
 
 ## License
 

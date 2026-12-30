@@ -45,7 +45,7 @@ Copy-Item target\release\mysh-encoding.exe .winc-bin\mysh-encoding.exe
 
 ## Registry
 
-插件以 `myshzzx.mysh-dev` 登记在社区 [Winc Registry](https://github.com/DEEIX-AI/winc-registry)。登记文件固定本仓库的一个提交；更新插件需要提高版本并提交新提交。
+`myshzzx.mysh-dev` 0.2.0 已向社区 [Winc Registry](https://github.com/DEEIX-AI/winc-registry) 提交收录申请：[PR #186](https://github.com/DEEIX-AI/winc-registry/pull/186)。合入后可在 Winc 的 **设置 → 插件 → 浏览** 中安装。登记文件固定本仓库的一个提交；更新插件需要提高版本并提交新提交。
 
 ## 许可证
 
