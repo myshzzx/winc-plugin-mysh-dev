@@ -26,22 +26,34 @@ plugins/mysh-dev/
 ├── README.zh-CN.md     # 简体中文插件说明
 ├── CHANGELOG.md
 └── LICENSE
-.github/workflows/      # GitHub Actions 检查与 Windows 发布构建
+.github/workflows/      # GitHub Actions 检查与 Windows/macOS/Linux 发布构建
 ```
 
 ## 构建
 
 在插件目录执行：
 
-```powershell
+```sh
 cd plugins/mysh-dev
 cargo test
 cargo build --release
+```
+
+本地 Winc 开发时把程序放到 `.winc-bin`：
+
+```powershell
+# Windows
 New-Item -ItemType Directory -Force .winc-bin | Out-Null
 Copy-Item target\release\mysh-encoding.exe .winc-bin\mysh-encoding.exe
 ```
 
-插件目录固定使用 Windows GNU Rust 工具链，便于在没有 Visual Studio 链接器的本机直接构建。GitHub Actions 工作流使用 MSVC 从同一份源码构建 `windows-x64` 与 `windows-arm64` 归档，`plugin.json` 的 `main.binaries` 指向该 Release 中的产物。
+```sh
+# macOS / Linux
+mkdir -p .winc-bin
+cp target/release/mysh-encoding .winc-bin/mysh-encoding
+```
+
+Windows 上没有 Visual Studio C++ 构建工具时，可改用 GNU 工具链执行同样的 cargo 命令：`rustup run stable-x86_64-pc-windows-gnu cargo test`、`rustup run stable-x86_64-pc-windows-gnu cargo build --release`。GitHub Actions 发布工作流会在各平台原生 runner 上从同一份源码构建 `windows-x64`、`windows-arm64`、`linux-x64`、`linux-arm64`、`macos-x64`、`macos-arm64` 归档，`plugin.json` 的 `main.binaries` 指向这些 Release 产物。
 
 ## Registry
 

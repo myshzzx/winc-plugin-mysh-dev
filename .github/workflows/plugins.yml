@@ -10,18 +10,36 @@ permissions:
   contents: read
 
 jobs:
-  windows:
-    runs-on: windows-latest
-    timeout-minutes: 30
+  test:
+    name: Test (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
     defaults:
       run:
-        shell: pwsh
+        shell: bash
         working-directory: plugins/mysh-dev
     steps:
       - uses: actions/checkout@v4
 
-      - name: Use the MSVC toolchain in CI
-        run: Remove-Item rust-toolchain.toml -ErrorAction SilentlyContinue
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Run tests
+        run: cargo test --locked
+
+  wp:
+    name: wp check and wp test
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: plugins/mysh-dev
+    steps:
+      - uses: actions/checkout@v4
 
       - uses: dtolnay/rust-toolchain@stable
         with:
@@ -34,24 +52,17 @@ jobs:
       - name: Install winc-wp
         run: npm install -g winc-wp
 
-      - name: Run tests
-        run: cargo test --locked
-
       - name: Build x64 and arm64 processes
         run: |
           cargo build --locked --release
-          if ($LASTEXITCODE) { exit 1 }
           cargo build --locked --release --target aarch64-pc-windows-msvc
-          if ($LASTEXITCODE) { exit 1 }
 
       - name: Stage the x64 process for wp test
         run: |
-          New-Item -ItemType Directory -Force .winc-bin | Out-Null
-          Copy-Item target\release\mysh-encoding.exe .winc-bin\mysh-encoding.exe
+          mkdir -p .winc-bin
+          cp target/release/mysh-encoding.exe .winc-bin/mysh-encoding.exe
 
       - name: Check and test with wp
         run: |
           wp check .
-          if ($LASTEXITCODE) { exit 1 }
           wp test .
-          if ($LASTEXITCODE) { exit 1 }

@@ -6,78 +6,143 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  windows:
-    runs-on: windows-latest
+  build:
+    name: Build ${{ matrix.key }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - key: windows-x64
+            os: windows-latest
+            target: x86_64-pc-windows-msvc
+            program: mysh-encoding.exe
+            python: python
+            test: true
+          - key: windows-arm64
+            os: windows-latest
+            target: aarch64-pc-windows-msvc
+            program: mysh-encoding.exe
+            python: python
+            test: false
+          - key: linux-x64
+            os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+            program: mysh-encoding
+            python: python3
+            test: true
+          - key: linux-arm64
+            os: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-gnu
+            program: mysh-encoding
+            python: python3
+            test: true
+          - key: macos-x64
+            os: macos-15-intel
+            target: x86_64-apple-darwin
+            program: mysh-encoding
+            python: python3
+            test: true
+          - key: macos-arm64
+            os: macos-latest
+            target: aarch64-apple-darwin
+            program: mysh-encoding
+            python: python3
+            test: true
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     defaults:
       run:
-        shell: pwsh
-        working-directory: plugins/mysh-dev
+        shell: bash
     steps:
       - uses: actions/checkout@v4
 
-      - name: Use the MSVC toolchain in CI
-        run: Remove-Item rust-toolchain.toml -ErrorAction SilentlyContinue
-
       - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: aarch64-pc-windows-msvc
+          targets: ${{ matrix.target }}
 
       - name: Run tests
+        if: matrix.test
+        working-directory: plugins/mysh-dev
         run: cargo test --locked
 
-      - name: Build x64 and arm64 processes
-        run: |
-          cargo build --locked --release
-          if ($LASTEXITCODE) { exit 1 }
-          cargo build --locked --release --target aarch64-pc-windows-msvc
-          if ($LASTEXITCODE) { exit 1 }
+      - name: Build process
+        working-directory: plugins/mysh-dev
+        run: cargo build --locked --release --target "${{ matrix.target }}"
 
-      - name: Package archives
-        working-directory: .
-        run: |
-          $version = (Get-Content plugins/mysh-dev/plugin.json -Raw -Encoding UTF8 | ConvertFrom-Json).version
-          $tag = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME } else { "v$version" }
-          New-Item -ItemType Directory -Force release | Out-Null
-          Compress-Archive -LiteralPath plugins/mysh-dev/target/release/mysh-encoding.exe -DestinationPath release/mysh-encoding-windows-x64.zip -Force
-          Compress-Archive -LiteralPath plugins/mysh-dev/target/aarch64-pc-windows-msvc/release/mysh-encoding.exe -DestinationPath release/mysh-encoding-windows-arm64.zip -Force
-          $binaries = [ordered]@{}
-          foreach ($key in 'windows-x64', 'windows-arm64') {
-            $name = "mysh-encoding-$key.zip"
-            $path = "release/$name"
-            $binaries[$key] = [ordered]@{
-              url = "https://github.com/$env:GITHUB_REPOSITORY/releases/download/$tag/$name"
-              sha256 = (Get-FileHash $path -Algorithm SHA256).Hash.ToLowerInvariant()
-              size = (Get-Item $path).Length
-            }
-          }
-          [ordered]@{ tag = $tag; version = $version; binaries = $binaries } |
-            ConvertTo-Json -Depth 6 | Set-Content release/binaries.json -Encoding utf8NoBOM
-          Get-Content release/binaries.json
-
-      - name: Publish GitHub release
-        working-directory: .
+      - name: Package archive
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PYTHON: ${{ matrix.python }}
         run: |
-          $meta = Get-Content release/binaries.json -Raw | ConvertFrom-Json
-          $tag = $meta.tag
-          gh release view $tag --repo $env:GITHUB_REPOSITORY --json tagName 2>$null | Out-Null
-          if ($LASTEXITCODE -eq 0) {
-            gh release upload $tag release/mysh-encoding-windows-x64.zip release/mysh-encoding-windows-arm64.zip --repo $env:GITHUB_REPOSITORY --clobber
-          } else {
-            $notes = Get-Content plugins/mysh-dev/CHANGELOG.md -Raw -Encoding UTF8
-            gh release create $tag release/mysh-encoding-windows-x64.zip release/mysh-encoding-windows-arm64.zip --repo $env:GITHUB_REPOSITORY --verify-tag --title "mysh Dev Tools $tag" --notes $notes
-          }
-          if ($LASTEXITCODE) { exit 1 }
+          set -euo pipefail
+          version=$("$PYTHON" -c "import json; print(json.load(open('plugins/mysh-dev/plugin.json', encoding='utf-8'))['version'])")
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then tag="$GITHUB_REF_NAME"; else tag="v$version"; fi
+          "$PYTHON" .github/scripts/package.py \
+            --key "${{ matrix.key }}" \
+            --program "plugins/mysh-dev/target/${{ matrix.target }}/release/${{ matrix.program }}" \
+            --output release \
+            --repository "$GITHUB_REPOSITORY" \
+            --tag "$tag"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: windows-binaries
+          name: plugin-${{ matrix.key }}
           path: |
-            release/mysh-encoding-windows-x64.zip
-            release/mysh-encoding-windows-arm64.zip
-            release/binaries.json
+            release/mysh-encoding-${{ matrix.key }}.zip
+            release/${{ matrix.key }}.json
+          if-no-files-found: error
+
+  release:
+    name: Publish release
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: plugin-*
+          merge-multiple: true
+          path: release
+
+      - name: Summarize release metadata
+        env:
+          PYTHON: python3
+        run: |
+          set -euo pipefail
+          version=$("$PYTHON" -c "import json; print(json.load(open('plugins/mysh-dev/plugin.json', encoding='utf-8'))['version'])")
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then tag="$GITHUB_REF_NAME"; else tag="v$version"; fi
+          "$PYTHON" .github/scripts/package.py \
+            --summarize \
+            --output release \
+            --version "$version" \
+            --tag "$tag" \
+            --repository "$GITHUB_REPOSITORY"
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          version=$(python3 -c "import json; print(json.load(open('plugins/mysh-dev/plugin.json', encoding='utf-8'))['version'])")
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then tag="$GITHUB_REF_NAME"; else tag="v$version"; fi
+          ls -l release
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$tag" release/mysh-encoding-*.zip --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            notes=$(cat plugins/mysh-dev/CHANGELOG.md)
+            gh release create "$tag" release/mysh-encoding-*.zip \
+              --repo "$GITHUB_REPOSITORY" \
+              --title "mysh Dev Tools $tag" \
+              --notes "$notes"
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: binaries
+          path: release/binaries.json

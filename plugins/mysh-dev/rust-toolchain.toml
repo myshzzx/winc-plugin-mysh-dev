@@ -1,4 +1,0 @@
-# The default MSVC toolchain on the development machine has no Visual Studio
-# linker installed; the GNU toolchain builds and links without it.
-[toolchain]
-channel = "stable-x86_64-pc-windows-gnu"

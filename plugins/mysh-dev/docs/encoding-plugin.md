@@ -13,7 +13,7 @@
 约束：
 
 - 插件用 Rust 实现，位于仓库的 `plugins/mysh-dev` 目录；Winc Registry 登记标识为 `myshzzx.mysh-dev`（Registry 要求至少两段标识，原 `mysh-dev` 因此加上作者前缀）。
-- 目标环境 Winc 0.4.0，Windows。
+- 目标环境 Winc 0.4.0，Windows、macOS、Linux（每个系统均提供 x64 与 arm64 构建）。
 - 支持多选区：所有选区都为空时转换整篇文档；否则只转换非空选区。
 - Base64 解码后的字节按“当前文档的编码”解释；Winc 不暴露该字段，采用自动检测 + 插件设置覆盖（用户已确认）。
 
@@ -123,10 +123,16 @@ struct Change { start: usize, end: usize, inserted: String } // 字符偏移，e
 
 ## 权限
 
-- `process`：只允许启动插件自身二进制 `${plugin:dir}/.winc-bin/mysh-encoding.exe`。
+- `process`：只允许启动插件自身二进制 `${plugin:dir}/.winc-bin/mysh-encoding.exe`（Windows）与 `${plugin:dir}/.winc-bin/mysh-encoding`（macOS/Linux）。
 - `file`（`scope: "all"`）：只用于 `winc/readFile` 分块读取当前文档所在文件（最多 16 MiB）做编码探测；不写文件。使用 `all` 是因为 Winc 允许打开工作区外的单文件，若只给工作区权限则这类文档无法自动识别编码。
 - `commands`：只用于 `winc/setSelection` 恢复选区。
 - 不申请网络、终端、项目列表等权限；插件进程不发起任何网络访问。
+
+## 发布与平台
+
+- 插件支持 Windows、macOS、Linux，每种系统发布 x64 与 arm64 归档。`plugin.json` 的 `platforms` 与 `main.platforms` 列出三种系统，`main.command` 按系统分别指向 `.winc-bin/mysh-encoding.exe`（Windows）或 `.winc-bin/mysh-encoding`（macOS/Linux）。
+- `.github/workflows/release.yml` 在推送 `v*` 标签（或手动触发）时用矩阵在原生 runner 上构建并测试：`windows-latest` 构建 x64 与交叉编译 arm64，`ubuntu-latest`/`ubuntu-24.04-arm` 构建 Linux x64/arm64，`macos-15-intel`/`macos-latest` 构建 macOS x64/arm64。每个进程被打包为根目录单文件 ZIP（macOS/Linux 保留可执行权限），上传到该标签的 GitHub Release，并生成 `binaries.json` 供 `main.binaries` 填入 URL、SHA-256 与大小。
+- `.github/workflows/plugins.yml` 在三种系统上运行 `cargo test`，并在 Windows 上构建后运行 `wp check` 与 `wp test`。
 
 ## 失败处理与日志
 
@@ -148,7 +154,7 @@ struct Change { start: usize, end: usize, inserted: String } // 字符偏移，e
 校验：
 
 - `winc plugin check` 通过。
-- `rustup run stable-x86_64-pc-windows-gnu cargo test` 通过；`cargo build --release` 后把程序放到 `plugins/mysh-dev/.winc-bin/mysh-encoding.exe`（发布二进制由 GitHub Actions 构建并写入 `main.binaries`）。
+- `cargo test` 通过；本地 `cargo build --release` 后把程序放到 `plugins/mysh-dev/.winc-bin/`（Windows 为 `mysh-encoding.exe`，macOS/Linux 为 `mysh-encoding`）。发布二进制由 GitHub Actions 在六个平台上构建并写入 `main.binaries`。
 - 在 Winc 0.4.0 中加载开发插件，手工验证右键菜单、选区/全文、多光标与中文 GBK/UTF-8 文档。
 
 ## 已知限制
@@ -159,4 +165,4 @@ struct Change { start: usize, end: usize, inserted: String } // 字符偏移，e
 - 一次转换所需的修改点超过 1000 处且混合行尾无法安全合并时，给出 `error.tooManyEdits` 错误而不是完成。
 - Winc 会在右键菜单里把本插件的 10 个条目收进以插件显示名命名的子菜单；条目标题保留“编码转换：”前缀。
 - 自动检测在 `readFile` 无法读取文件（权限不足、远端不可读、文件超过 16 MiB）时退回前缀/载荷识别，此时不等同于 Winc 的整文件检测。
-- 仅提供 Windows 构建；其他平台的二进制需另行构建并在清单中补充 `main.binaries` 后才能发布到 Registry。
+- 发布归档由 GitHub Actions 从同一仓库源码构建：Windows、macOS、Linux 各提供 x64 与 arm64。macOS/Linux 进程未做代码签名或公证，按系统默认策略运行。

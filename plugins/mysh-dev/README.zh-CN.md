@@ -4,7 +4,7 @@
 
 ## 要求
 
-- Windows 上的 Winc 0.4.0 或更新版本
+- Windows、macOS、Linux 上 Winc 0.4.0 或更新版本（三种系统均提供 x64 与 arm64 构建）
 - 10 个右键菜单命令适用于任意文本文档；Base64 解码会按当前文档编码显示，规则见下文。
 
 ## 命令
@@ -45,7 +45,7 @@ Winc 0.4.0 不向插件暴露文档当前编码。默认设置 **Base64 文本�
 
 ## 权限
 
-- **程序**：只允许启动插件自身的 `.winc-bin/mysh-encoding.exe`（从 Winc Registry 安装时由本仓库 GitHub Release 下载）。
+- **程序**：只允许启动插件自身的 `.winc-bin/mysh-encoding.exe`（Windows）或 `.winc-bin/mysh-encoding`（macOS/Linux）；从 Winc Registry 安装时由本仓库 GitHub Release 下载。
 - **文件（全部）**：只用于通过 `winc/readFile` 分块读取当前文档所在文件（最多 16 MiB）来做编码检测，不通过该权限写文件。需要“全部”范围是因为 Winc 可以打开工作区目录之外的单个文件。
 - **编辑器命令**：只用于 `winc/setSelection`，让转换后的文字保持选中、光标留在原处。
 
@@ -53,16 +53,28 @@ Winc 0.4.0 不向插件暴露文档当前编码。默认设置 **Base64 文本�
 
 ## 构建
 
-工程固定使用 Windows GNU Rust 工具链（开发机的默认 MSVC 工具链没有安装 Visual Studio 链接器）。在插件目录执行：
+在插件目录执行：
 
-```powershell
+```sh
 cargo test
 cargo build --release
+```
+
+本地 Winc 开发时把程序放到 `.winc-bin`：
+
+```powershell
+# Windows
 New-Item -ItemType Directory -Force .winc-bin | Out-Null
 Copy-Item target\release\mysh-encoding.exe .winc-bin\mysh-encoding.exe
 ```
 
-`.winc-bin/` 不提交到仓库。GitHub Actions 的发布工作流会用 MSVC 工具链从同一份源码构建 `windows-x64` 与 `windows-arm64` 归档，并上传到 `plugin.json` 的 `main.binaries` 指向的 Release。本地重新构建后，在 Winc 命令面板中重启该插件进程（插件的“重新启动进程”条目）或重新加载插件。
+```sh
+# macOS / Linux
+mkdir -p .winc-bin
+cp target/release/mysh-encoding .winc-bin/mysh-encoding
+```
+
+Windows 上没有 Visual Studio C++ 构建工具时，可改用 GNU 工具链执行同样的 cargo 命令（`rustup run stable-x86_64-pc-windows-gnu cargo ...`）。`.winc-bin/` 不提交到仓库。GitHub Actions 的发布工作流会在各平台原生 runner 上从同一份源码构建 `windows-x64`、`windows-arm64`、`linux-x64`、`linux-arm64`、`macos-x64`、`macos-arm64` 归档，并上传到 `plugin.json` 的 `main.binaries` 指向的 Release。本地重新构建后，在 Winc 命令面板中重启该插件进程（插件的“重新启动进程”条目）或重新加载插件。
 
 ## 在 Winc 中加载
 

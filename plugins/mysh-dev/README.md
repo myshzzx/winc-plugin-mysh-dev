@@ -4,7 +4,7 @@ A Rust code plugin for [Winc](https://winc.si) that converts selected text (or t
 
 ## Requirements
 
-- Winc 0.4.0 or newer on Windows
+- Winc 0.4.0 or newer on Windows, macOS or Linux (x64 and arm64 builds are published for all three systems)
 - The ten context-menu commands work with any text document; Base64 decoding uses the current document's encoding as described below.
 
 ## Commands
@@ -45,7 +45,7 @@ To add a language, copy `locales/en-US.json` to `locales/<tag>.json`, translate 
 
 ## Permissions
 
-- **Process** — only the plugin's own `.winc-bin/mysh-encoding.exe` (downloaded from this repository's GitHub release when installed from Winc Registry).
+- **Process** — only the plugin's own `.winc-bin/mysh-encoding.exe` on Windows, `.winc-bin/mysh-encoding` on macOS/Linux (downloaded from this repository's GitHub release when installed from Winc Registry).
 - **Files (all)** — only used to read the current document's file (in chunks, up to 16 MiB) via `winc/readFile` for encoding detection. The plugin never writes files through this permission. All-files scope is needed because Winc can open single files outside a workspace folder.
 - **Commands** — only used for `winc/setSelection` to keep the transformed text selected and carets in place.
 
@@ -53,16 +53,28 @@ No network, terminal, clipboard or project access is requested.
 
 ## Build
 
-The plugin folder pins the GNU Rust toolchain for Windows because the development machine's default MSVC toolchain has no Visual Studio linker installed. Run the commands in the plugin folder:
+Run the commands in the plugin folder:
 
-```powershell
+```sh
 cargo test
 cargo build --release
+```
+
+Stage the process for local Winc development:
+
+```powershell
+# Windows
 New-Item -ItemType Directory -Force .winc-bin | Out-Null
 Copy-Item target\release\mysh-encoding.exe .winc-bin\mysh-encoding.exe
 ```
 
-`.winc-bin/` is not committed. The GitHub Actions release workflow builds the `windows-x64` and `windows-arm64` archives with the MSVC toolchain from this source and uploads them to the release referenced by `main.binaries` in `plugin.json`. After rebuilding locally, restart the plugin process from Winc's command palette (the plugin's "Restart Process" entry) or reload the plugin.
+```sh
+# macOS / Linux
+mkdir -p .winc-bin
+cp target/release/mysh-encoding .winc-bin/mysh-encoding
+```
+
+On Windows without the Visual Studio C++ build tools, run the cargo commands with the GNU toolchain instead (`rustup run stable-x86_64-pc-windows-gnu cargo ...`). `.winc-bin/` is not committed. The GitHub Actions release workflow builds the `windows-x64`, `windows-arm64`, `linux-x64`, `linux-arm64`, `macos-x64` and `macos-arm64` archives from this source on native runners and uploads them to the release referenced by `main.binaries` in `plugin.json`. After rebuilding locally, restart the plugin process from Winc's command palette (the plugin's "Restart Process" entry) or reload the plugin.
 
 ## Load in Winc
 

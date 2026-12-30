@@ -26,22 +26,34 @@ plugins/mysh-dev/
 ├── README.zh-CN.md     # Simplified Chinese plugin documentation
 ├── CHANGELOG.md
 └── LICENSE
-.github/workflows/      # GitHub Actions checks and Windows release builds
+.github/workflows/      # GitHub Actions checks and releases for Windows, macOS and Linux
 ```
 
 ## Build
 
 From the plugin folder:
 
-```powershell
+```sh
 cd plugins/mysh-dev
 cargo test
 cargo build --release
+```
+
+Stage the process for local Winc development:
+
+```powershell
+# Windows
 New-Item -ItemType Directory -Force .winc-bin | Out-Null
 Copy-Item target\release\mysh-encoding.exe .winc-bin\mysh-encoding.exe
 ```
 
-The plugin folder pins the GNU Rust toolchain for Windows so local builds work without the Visual Studio linker. The GitHub Actions workflow builds the `windows-x64` and `windows-arm64` archives with MSVC from the same source; `main.binaries` in `plugin.json` points to the release assets.
+```sh
+# macOS / Linux
+mkdir -p .winc-bin
+cp target/release/mysh-encoding .winc-bin/mysh-encoding
+```
+
+On Windows without the Visual Studio C++ build tools, run the cargo commands with the GNU toolchain instead: `rustup run stable-x86_64-pc-windows-gnu cargo test` and `rustup run stable-x86_64-pc-windows-gnu cargo build --release`. The GitHub Actions release workflow builds `windows-x64`, `windows-arm64`, `linux-x64`, `linux-arm64`, `macos-x64` and `macos-arm64` archives from the same source on native runners; `main.binaries` in `plugin.json` points to those release assets.
 
 ## Registry
 
