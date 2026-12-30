@@ -41,7 +41,39 @@
       "macos",
       "linux",
       "windows"
-    ]
+    ],
+    "binaries": {
+      "windows-x64": {
+        "url": "https://github.com/myshzzx/winc-plugin-mysh-dev/releases/download/v0.2.0/mysh-encoding-windows-x64.zip",
+        "sha256": "ace5ea582ceb131b297ddb539d390e5d70a29a5a5c9b90a48f6aa07f0f11d5dd",
+        "size": 340579
+      },
+      "windows-arm64": {
+        "url": "https://github.com/myshzzx/winc-plugin-mysh-dev/releases/download/v0.2.0/mysh-encoding-windows-arm64.zip",
+        "sha256": "676422bc1abda6d7d9e0c49fc942ed991cb0cd0144fbd29ef6ebf1836d72d37c",
+        "size": 329327
+      },
+      "linux-x64": {
+        "url": "https://github.com/myshzzx/winc-plugin-mysh-dev/releases/download/v0.2.0/mysh-encoding-linux-x64.zip",
+        "sha256": "9e3bbdbdf0028105486f336d398ca27e3cc9585f7308fd658c7e35ae5dc76fb0",
+        "size": 432755
+      },
+      "linux-arm64": {
+        "url": "https://github.com/myshzzx/winc-plugin-mysh-dev/releases/download/v0.2.0/mysh-encoding-linux-arm64.zip",
+        "sha256": "246b4107dcb6d1b0608735c3c2eabc272da88559bc06c15ab3eb882135daa213",
+        "size": 415649
+      },
+      "macos-x64": {
+        "url": "https://github.com/myshzzx/winc-plugin-mysh-dev/releases/download/v0.2.0/mysh-encoding-macos-x64.zip",
+        "sha256": "f7c752994c3dd303a6cd792c37c0889097c6628dc6aefff153e90de096b99e99",
+        "size": 421181
+      },
+      "macos-arm64": {
+        "url": "https://github.com/myshzzx/winc-plugin-mysh-dev/releases/download/v0.2.0/mysh-encoding-macos-arm64.zip",
+        "sha256": "447bb53cc6fca57f07b4ee4fc73e7ea04f8bc35650cd7f9259b01df8963c1f70",
+        "size": 400848
+      }
+    }
   },
   "contributes": {
     "settings": [
