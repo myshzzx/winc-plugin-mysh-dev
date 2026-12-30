@@ -84,7 +84,7 @@ impl Mock {
                 "protocol": 2,
                 "version": "0.4.0",
                 "capabilities": {},
-                "plugin": "mysh-dev",
+                "plugin": "myshzzx.mysh-dev",
                 "locale": locale,
                 "settings": { "base64Encoding": encoding_setting },
                 "workspace": null,

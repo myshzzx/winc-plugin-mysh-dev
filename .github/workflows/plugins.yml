@@ -1,0 +1,57 @@
+name: Plugins
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: plugins/mysh-dev
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use the MSVC toolchain in CI
+        run: Remove-Item rust-toolchain.toml -ErrorAction SilentlyContinue
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-pc-windows-msvc
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install winc-wp
+        run: npm install -g winc-wp
+
+      - name: Run tests
+        run: cargo test --locked
+
+      - name: Build x64 and arm64 processes
+        run: |
+          cargo build --locked --release
+          if ($LASTEXITCODE) { exit 1 }
+          cargo build --locked --release --target aarch64-pc-windows-msvc
+          if ($LASTEXITCODE) { exit 1 }
+
+      - name: Stage the x64 process for wp test
+        run: |
+          New-Item -ItemType Directory -Force .winc-bin | Out-Null
+          Copy-Item target\release\mysh-encoding.exe .winc-bin\mysh-encoding.exe
+
+      - name: Check and test with wp
+        run: |
+          wp check .
+          if ($LASTEXITCODE) { exit 1 }
+          wp test .
+          if ($LASTEXITCODE) { exit 1 }

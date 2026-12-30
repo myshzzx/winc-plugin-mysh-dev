@@ -12,7 +12,7 @@
 
 约束：
 
-- 插件用 Rust 实现，工程位于 `mysh-dev`，延续原插件标识 `mysh-dev`。
+- 插件用 Rust 实现，位于仓库的 `plugins/mysh-dev` 目录；Winc Registry 登记标识为 `myshzzx.mysh-dev`（Registry 要求至少两段标识，原 `mysh-dev` 因此加上作者前缀）。
 - 目标环境 Winc 0.4.0，Windows。
 - 支持多选区：所有选区都为空时转换整篇文档；否则只转换非空选区。
 - Base64 解码后的字节按“当前文档的编码”解释；Winc 不暴露该字段，采用自动检测 + 插件设置覆盖（用户已确认）。
@@ -26,7 +26,7 @@
   - `winc/setSelection`：按文档、版本设置选区；需要 `commands` 权限；用于恢复/重定位选区。
   - `winc/readFile`：受文件权限约束；带 `offset`/`length` 时返回原始字节的 `base64` 和文件总长度，用来做编码探测。
 - 插件发给 Winc 的消息（`winc/render`、`winc/update`、`winc/putImage` 除外）正文上限 1 MiB；因此一次 `winc/applyEdit` 的修改正文必须小于 1 MiB，超出时插件提前给出可读错误。
-- 右键菜单由 `contributes.menus` 的 `where: ["editor", "selection"]` 声明，`command` 为 `main:mysh-dev.<action>`。Winc 会把同一插件超过 3 项的插件菜单条目收进以插件显示名命名的子菜单，因此 10 个动作实际显示在右键菜单的「mysh开发工具」子菜单中。
+- 右键菜单由 `contributes.menus` 的 `where: ["editor", "selection"]` 声明，`command` 为 `main:myshzzx.mysh-dev.<action>`。Winc 会把同一插件超过 3 项的插件菜单条目收进以插件显示名命名的子菜单，因此 10 个动作实际显示在右键菜单的「mysh开发工具」子菜单中。
 - Winc 的 Ropey 以 `default-features = false, features = ["simd", "cr_lines"]` 构建：行分隔符为 LF、CRLF 与裸 CR，不启用 Unicode 换行（VT/FF/NEL/U+2028/U+2029 不是行分隔符）。插件的位置换算必须按这个行模型。
 
 ## 总体方案
@@ -123,7 +123,7 @@ struct Change { start: usize, end: usize, inserted: String } // 字符偏移，e
 
 ## 权限
 
-- `process`：只允许启动插件自身二进制 `${plugin:dir}/bin/mysh-encoding.exe`。
+- `process`：只允许启动插件自身二进制 `${plugin:dir}/.winc-bin/mysh-encoding.exe`。
 - `file`（`scope: "all"`）：只用于 `winc/readFile` 分块读取当前文档所在文件（最多 16 MiB）做编码探测；不写文件。使用 `all` 是因为 Winc 允许打开工作区外的单文件，若只给工作区权限则这类文档无法自动识别编码。
 - `commands`：只用于 `winc/setSelection` 恢复选区。
 - 不申请网络、终端、项目列表等权限；插件进程不发起任何网络访问。
@@ -148,7 +148,7 @@ struct Change { start: usize, end: usize, inserted: String } // 字符偏移，e
 校验：
 
 - `winc plugin check` 通过。
-- `rustup run stable-x86_64-pc-windows-gnu cargo test` 通过；`cargo build --release` 产出 `bin/mysh-encoding.exe`。
+- `rustup run stable-x86_64-pc-windows-gnu cargo test` 通过；`cargo build --release` 后把程序放到 `plugins/mysh-dev/.winc-bin/mysh-encoding.exe`（发布二进制由 GitHub Actions 构建并写入 `main.binaries`）。
 - 在 Winc 0.4.0 中加载开发插件，手工验证右键菜单、选区/全文、多光标与中文 GBK/UTF-8 文档。
 
 ## 已知限制

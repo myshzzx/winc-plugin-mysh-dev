@@ -2,7 +2,7 @@
   "$schema": "https://winc.si/schema/plugin.schema.json",
   "manifestVersion": 1,
   "type": "code",
-  "id": "mysh-dev",
+  "id": "myshzzx.mysh-dev",
   "name": "%plugin.name%",
   "description": "%plugin.description%",
   "version": "0.2.0",
@@ -17,7 +17,7 @@
   "permissions": [
     {
       "kind": "process",
-      "command": "${plugin:dir}/bin/mysh-encoding.exe"
+      "command": "${plugin:dir}/.winc-bin/mysh-encoding.exe"
     },
     {
       "kind": "file",
@@ -26,12 +26,7 @@
     "commands"
   ],
   "main": {
-    "command": {
-      "windows": "${plugin:dir}/bin/mysh-encoding.exe"
-    },
-    "files": [
-      "bin/mysh-encoding.exe"
-    ],
+    "command": "${plugin:dir}/.winc-bin/mysh-encoding.exe",
     "platforms": [
       "windows"
     ]
@@ -80,7 +75,7 @@
     ],
     "menus": [
       {
-        "command": "main:mysh-dev.base64encode",
+        "command": "main:myshzzx.mysh-dev.base64encode",
         "where": [
           "editor",
           "selection"
@@ -89,7 +84,7 @@
         "position": "end"
       },
       {
-        "command": "main:mysh-dev.base64decode",
+        "command": "main:myshzzx.mysh-dev.base64decode",
         "where": [
           "editor",
           "selection"
@@ -98,7 +93,7 @@
         "position": "end"
       },
       {
-        "command": "main:mysh-dev.base64urlencode",
+        "command": "main:myshzzx.mysh-dev.base64urlencode",
         "where": [
           "editor",
           "selection"
@@ -107,7 +102,7 @@
         "position": "end"
       },
       {
-        "command": "main:mysh-dev.base64urldecode",
+        "command": "main:myshzzx.mysh-dev.base64urldecode",
         "where": [
           "editor",
           "selection"
@@ -116,7 +111,7 @@
         "position": "end"
       },
       {
-        "command": "main:mysh-dev.xmlencode",
+        "command": "main:myshzzx.mysh-dev.xmlencode",
         "where": [
           "editor",
           "selection"
@@ -125,7 +120,7 @@
         "position": "end"
       },
       {
-        "command": "main:mysh-dev.xmldecode",
+        "command": "main:myshzzx.mysh-dev.xmldecode",
         "where": [
           "editor",
           "selection"
@@ -134,7 +129,7 @@
         "position": "end"
       },
       {
-        "command": "main:mysh-dev.urlencode",
+        "command": "main:myshzzx.mysh-dev.urlencode",
         "where": [
           "editor",
           "selection"
@@ -143,7 +138,7 @@
         "position": "end"
       },
       {
-        "command": "main:mysh-dev.urldecode",
+        "command": "main:myshzzx.mysh-dev.urldecode",
         "where": [
           "editor",
           "selection"
@@ -152,7 +147,7 @@
         "position": "end"
       },
       {
-        "command": "main:mysh-dev.unicodeencode",
+        "command": "main:myshzzx.mysh-dev.unicodeencode",
         "where": [
           "editor",
           "selection"
@@ -161,7 +156,7 @@
         "position": "end"
       },
       {
-        "command": "main:mysh-dev.unicodedecode",
+        "command": "main:myshzzx.mysh-dev.unicodedecode",
         "where": [
           "editor",
           "selection"
