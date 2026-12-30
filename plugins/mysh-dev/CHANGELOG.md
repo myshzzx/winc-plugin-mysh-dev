@@ -10,7 +10,7 @@
 - Line/column conversion matches Winc's line model (LF, CRLF and bare CR); selection/caret mapping follows Winc's `shift_selection`. More than 1000 changes are merged only where line-ending normalization leaves the untouched text unchanged.
 - Localized zh-CN/en-US messages and error notifications (menu, submenu, settings and notifications follow Winc's interface language with Winc's fallback order; tables are extensible by adding `locales/<tag>.json` and one `EMBEDDED` entry), error ids in failure logs, request timeout watchdog.
 - Removed the declarative Git status template command.
-- Prebuilt archives for Windows, macOS and Linux (x64 and arm64 each) are built by GitHub Actions from the same source and referenced by `main.binaries`.
+- Prebuilt archives for Windows, macOS and Linux (x64 and arm64 each) are built by GitHub Actions from the same source and referenced by `main.binaries`. Linux archives use the musl target and are statically linked.
 
 ## 0.1.0
 

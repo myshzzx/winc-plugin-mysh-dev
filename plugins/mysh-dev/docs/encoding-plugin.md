@@ -131,7 +131,7 @@ struct Change { start: usize, end: usize, inserted: String } // 字符偏移，e
 ## 发布与平台
 
 - 插件支持 Windows、macOS、Linux，每种系统发布 x64 与 arm64 归档。`plugin.json` 的 `platforms` 与 `main.platforms` 列出三种系统，`main.command` 按系统分别指向 `.winc-bin/mysh-encoding.exe`（Windows）或 `.winc-bin/mysh-encoding`（macOS/Linux）。
-- `.github/workflows/release.yml` 在推送 `v*` 标签（或手动触发）时用矩阵在原生 runner 上构建并测试：`windows-latest` 构建 x64 与交叉编译 arm64，`ubuntu-latest`/`ubuntu-24.04-arm` 构建 Linux x64/arm64，`macos-15-intel`/`macos-latest` 构建 macOS x64/arm64。每个进程被打包为根目录单文件 ZIP（macOS/Linux 保留可执行权限），上传到该标签的 GitHub Release，并生成 `binaries.json` 供 `main.binaries` 填入 URL、SHA-256 与大小。
+- `.github/workflows/release.yml` 在推送 `v*` 标签（或手动触发）时用矩阵在原生 runner 上构建并测试：`windows-latest` 构建 x64 与交叉编译 arm64，`ubuntu-latest`/`ubuntu-24.04-arm` 用 musl 目标构建静态链接的 Linux x64/arm64（不依赖宿主 glibc 版本），`macos-15-intel`/`macos-latest` 构建 macOS x64/arm64。每个进程被打包为根目录单文件 ZIP（macOS/Linux 保留可执行权限），上传到该标签的 GitHub Release，并生成 `binaries.json` 供 `main.binaries` 填入 URL、SHA-256 与大小。
 - `.github/workflows/plugins.yml` 在三种系统上运行 `cargo test`，并在 Windows 上构建后运行 `wp check` 与 `wp test`。
 
 ## 失败处理与日志

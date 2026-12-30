@@ -53,7 +53,7 @@ mkdir -p .winc-bin
 cp target/release/mysh-encoding .winc-bin/mysh-encoding
 ```
 
-On Windows without the Visual Studio C++ build tools, run the cargo commands with the GNU toolchain instead: `rustup run stable-x86_64-pc-windows-gnu cargo test` and `rustup run stable-x86_64-pc-windows-gnu cargo build --release`. The GitHub Actions release workflow builds `windows-x64`, `windows-arm64`, `linux-x64`, `linux-arm64`, `macos-x64` and `macos-arm64` archives from the same source on native runners; `main.binaries` in `plugin.json` points to those release assets.
+On Windows without the Visual Studio C++ build tools, run the cargo commands with the GNU toolchain instead: `rustup run stable-x86_64-pc-windows-gnu cargo test` and `rustup run stable-x86_64-pc-windows-gnu cargo build --release`. The GitHub Actions release workflow builds `windows-x64`, `windows-arm64`, `linux-x64`, `linux-arm64`, `macos-x64` and `macos-arm64` archives from the same source on native runners; Linux binaries use the musl target and are statically linked, independent of the host glibc version. `main.binaries` in `plugin.json` points to those release assets.
 
 ## Registry
 

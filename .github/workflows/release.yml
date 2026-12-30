@@ -29,13 +29,13 @@ jobs:
             test: false
           - key: linux-x64
             os: ubuntu-latest
-            target: x86_64-unknown-linux-gnu
+            target: x86_64-unknown-linux-musl
             program: mysh-encoding
             python: python3
             test: true
           - key: linux-arm64
             os: ubuntu-24.04-arm
-            target: aarch64-unknown-linux-gnu
+            target: aarch64-unknown-linux-musl
             program: mysh-encoding
             python: python3
             test: true

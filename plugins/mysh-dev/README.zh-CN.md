@@ -74,7 +74,7 @@ mkdir -p .winc-bin
 cp target/release/mysh-encoding .winc-bin/mysh-encoding
 ```
 
-Windows 上没有 Visual Studio C++ 构建工具时，可改用 GNU 工具链执行同样的 cargo 命令（`rustup run stable-x86_64-pc-windows-gnu cargo ...`）。`.winc-bin/` 不提交到仓库。GitHub Actions 的发布工作流会在各平台原生 runner 上从同一份源码构建 `windows-x64`、`windows-arm64`、`linux-x64`、`linux-arm64`、`macos-x64`、`macos-arm64` 归档，并上传到 `plugin.json` 的 `main.binaries` 指向的 Release。本地重新构建后，在 Winc 命令面板中重启该插件进程（插件的“重新启动进程”条目）或重新加载插件。
+Windows 上没有 Visual Studio C++ 构建工具时，可改用 GNU 工具链执行同样的 cargo 命令（`rustup run stable-x86_64-pc-windows-gnu cargo ...`）。`.winc-bin/` 不提交到仓库。GitHub Actions 的发布工作流会在各平台原生 runner 上从同一份源码构建 `windows-x64`、`windows-arm64`、`linux-x64`、`linux-arm64`、`macos-x64`、`macos-arm64` 归档，并上传到 `plugin.json` 的 `main.binaries` 指向的 Release。Linux 归档使用 musl 目标静态链接，不依赖宿主 glibc 版本。本地重新构建后，在 Winc 命令面板中重启该插件进程（插件的“重新启动进程”条目）或重新加载插件。
 
 ## 在 Winc 中加载
 

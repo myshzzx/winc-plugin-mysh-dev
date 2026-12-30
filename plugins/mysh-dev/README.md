@@ -74,7 +74,7 @@ mkdir -p .winc-bin
 cp target/release/mysh-encoding .winc-bin/mysh-encoding
 ```
 
-On Windows without the Visual Studio C++ build tools, run the cargo commands with the GNU toolchain instead (`rustup run stable-x86_64-pc-windows-gnu cargo ...`). `.winc-bin/` is not committed. The GitHub Actions release workflow builds the `windows-x64`, `windows-arm64`, `linux-x64`, `linux-arm64`, `macos-x64` and `macos-arm64` archives from this source on native runners and uploads them to the release referenced by `main.binaries` in `plugin.json`. After rebuilding locally, restart the plugin process from Winc's command palette (the plugin's "Restart Process" entry) or reload the plugin.
+On Windows without the Visual Studio C++ build tools, run the cargo commands with the GNU toolchain instead (`rustup run stable-x86_64-pc-windows-gnu cargo ...`). `.winc-bin/` is not committed. The GitHub Actions release workflow builds the `windows-x64`, `windows-arm64`, `linux-x64`, `linux-arm64`, `macos-x64` and `macos-arm64` archives from this source on native runners and uploads them to the release referenced by `main.binaries` in `plugin.json`. Linux archives use the musl target and are statically linked, independent of the host glibc version. After rebuilding locally, restart the plugin process from Winc's command palette (the plugin's "Restart Process" entry) or reload the plugin.
 
 ## Load in Winc
 
